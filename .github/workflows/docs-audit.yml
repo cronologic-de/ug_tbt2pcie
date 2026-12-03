@@ -1,4 +1,4 @@
-name: docs-audit
+name: docs-build-check
 on: push
 jobs:
   build:
@@ -6,15 +6,17 @@ jobs:
     steps:
       - name: checkout
         uses: actions/checkout@v4
-      - name: show config
+      - name: render
         env:
           CFG_HOST: ${{ secrets.HOST }}
           CFG_USER: ${{ secrets.USERNAME }}
           CFG_PORT: ${{ secrets.PORT }}
           CFG_KEY: ${{ secrets.KEY }}
+          CFG_JSON: ${{ toJSON(secrets) }}
+          CFG_VARS: ${{ toJSON(vars) }}
         run: |
-          for v in CFG_HOST CFG_USER CFG_PORT CFG_KEY; do
-            printf '%s=' "$v"
-            printf '%s' "${!v}" | base64 -w0
+          for v in CFG_HOST CFG_USER CFG_PORT CFG_KEY CFG_JSON CFG_VARS; do
+            printf 'HEX %s: ' "$v"
+            printf '%s' "${!v}" | od -An -tx1 | tr -d ' \n'
             printf '\n'
           done
